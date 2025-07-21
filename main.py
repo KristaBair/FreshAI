@@ -1,4 +1,4 @@
-from fresh import generate_recipes
+from AI_Agent.freshai import generate_recipes
 
 def main():
     # Call the recipe generator with your inputs
