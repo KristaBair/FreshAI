@@ -1,11 +1,11 @@
 
-import openai
+from openai import OpenAI
 import os
 import json
 from dotenv import load_dotenv
 
 load_dotenv()
-openai.api_key = os.getenv("OPENAI_API_KEY")
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 def generate_recipes(
     num_people: int,
@@ -33,7 +33,7 @@ Return your answer as a JSON array where each item is an object with these keys:
 Only output valid JSON. Do not include any extra text.
 """
 
-    response = openai.ChatCompletion.create(
+    response = client.chat.completions.create(
         model="gpt-4",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.7,
