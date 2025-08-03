@@ -3,8 +3,8 @@ from fresh import generate_recipes
 def main():
     # Call the recipe generator with your inputs
     recipes = generate_recipes(
-        num_people=4,
-        ingredients="chicken, rice, broccoli",
+        num_people=1,
+        ingredients="chicken, strawberry, cucumber",
         dietary="gluten-free"
     )
 
