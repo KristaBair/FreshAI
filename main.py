@@ -4,7 +4,7 @@ def main():
     # Call the recipe generator with your inputs
     recipes = generate_recipes(
         num_people=1,
-        ingredients="chicken, strawberry, cucumber",
+        ingredients="tomatoes, basil, pasta",
         dietary="gluten-free"
     )
 
