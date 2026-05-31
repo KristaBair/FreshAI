@@ -5,7 +5,7 @@ import json
 from dotenv import load_dotenv
 
 load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY_V2"))
 
 def generate_recipes(
     num_people: int,
