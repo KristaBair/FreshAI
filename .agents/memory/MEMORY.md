@@ -1,0 +1,1 @@
+- [Deployment secrets vs dev secrets](deployment-secrets.md) — secrets set in dev are NOT auto-present in prod; add them to the deployment env separately or it 401s/crash-loops.

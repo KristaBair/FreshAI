@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh — AI Recipe Generator</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181b22;
+      --panel-2: #1f232c;
+      --line: #2a2f3a;
+      --text: #e8eaed;
+      --muted: #9aa3b2;
+      --accent: #5eead4;
+      --accent-2: #34d399;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, #1b2430 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+    header { text-align: center; margin-bottom: 36px; }
+    .badge {
+      display: inline-block; font-size: 12px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 14px; margin-bottom: 18px;
+    }
+    h1 { font-size: 40px; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); }
+    .sub { color: var(--muted); font-size: 16px; margin: 0; }
+
+    form {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px; margin-top: 28px;
+      display: grid; gap: 18px;
+    }
+    .row { display: grid; gap: 18px; grid-template-columns: 1fr 160px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    input, textarea, select {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px 14px; font-size: 15px; outline: none;
+      transition: border-color .15s ease;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 80px; }
+    button {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #06251f; border: 0; border-radius: 10px;
+      padding: 14px 20px; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: transform .08s ease, opacity .15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    #status { margin-top: 24px; text-align: center; color: var(--muted); min-height: 24px; }
+    #status.error { color: var(--danger); }
+
+    .recipes { margin-top: 28px; display: grid; gap: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px; animation: rise .35s ease both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .card h2 { margin: 0 0 16px; font-size: 22px; color: var(--accent); }
+    .card h3 { margin: 18px 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .card ul, .card ol { margin: 0; padding-left: 20px; line-height: 1.7; }
+    .card li { margin-bottom: 4px; }
+
+    footer { text-align: center; margin-top: 48px; color: var(--muted); font-size: 13px; }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite;
+      vertical-align: -3px; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">AI Powered · GPT-4</span>
+      <h1>Fresh <span>Recipe Generator</span></h1>
+      <p class="sub">Tell me what's in your kitchen — I'll cook up recipes for you.</p>
+    </header>
+
+    <form id="recipe-form">
+      <div>
+        <label for="ingredients">Ingredients you have</label>
+        <textarea id="ingredients" placeholder="e.g. tomatoes, basil, pasta, garlic">tomatoes, basil, pasta</textarea>
+      </div>
+      <div class="row">
+        <div>
+          <label for="dietary">Dietary restrictions</label>
+          <input id="dietary" type="text" placeholder="e.g. gluten-free, vegan" value="gluten-free" />
+        </div>
+        <div>
+          <label for="num_people">People</label>
+          <input id="num_people" type="number" min="1" max="20" value="2" />
+        </div>
+      </div>
+      <button type="submit" id="submit-btn">Generate Recipes</button>
+    </form>
+
+    <div id="status"></div>
+    <div class="recipes" id="recipes"></div>
+
+    <footer>Built with Flask &amp; OpenAI · A portfolio project</footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("recipe-form");
+    const statusEl = document.getElementById("status");
+    const recipesEl = document.getElementById("recipes");
+    const btn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        ingredients: document.getElementById("ingredients").value,
+        dietary: document.getElementById("dietary").value,
+        num_people: document.getElementById("num_people").value,
+      };
+
+      recipesEl.innerHTML = "";
+      statusEl.className = "";
+      statusEl.innerHTML = '<span class="spinner"></span> Cooking up some ideas…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Something went wrong.");
+
+        statusEl.textContent = "";
+        (data.recipes || []).forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          const ings = (r.ingredients || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+          const steps = (r.instructions || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+          card.innerHTML = `
+            <h2>${escapeHtml(r.title || "Recipe")}</h2>
+            <h3>Ingredients</h3>
+            <ul>${ings}</ul>
+            <h3>Instructions</h3>
+            <ol>${steps}</ol>`;
+          recipesEl.appendChild(card);
+        });
+        if (!data.recipes || data.recipes.length === 0) {
+          statusEl.textContent = "No recipes returned. Try different ingredients.";
+        }
+      } catch (err) {
+        statusEl.className = "error";
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
